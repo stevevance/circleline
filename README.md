@@ -12,14 +12,10 @@ OpenStreetMap contributors.
 
 ## How it's built
 
-This repo holds only the static page and its data. Everything in `data/` is generated
-in the BuildTheTunnel repo's `analysis/circle/` (branch `worktree-circle-line-planner`)
-by `analysis/circle/run_circle_precompute.sh`, then copied here:
+The page and its data are at the repo root. `build/` holds the scripts that make
+`data/` from Jeff's schedule (see `build/README.md`); the routing step reuses the
+BuildTheTunnel repo's r5r scripts and networks. Jeff's source files aren't in the
+repo.
 
-```
-rsync -a --delete --exclude CNAME --exclude README.md --exclude .nojekyll \
-  --exclude .gitignore --exclude .git <BuildTheTunnel>/circleline/ ~/Sites/circleline/
-```
-
-Address search goes through the BuildTheTunnel planner's Cloudflare Worker, which must
-list `https://circle.stevevance.net` in `ALLOWED_ORIGINS`.
+Address search goes through the BuildTheTunnel planner's Cloudflare Worker, which
+lists `https://circle.stevevance.net` in `ALLOWED_ORIGINS`.

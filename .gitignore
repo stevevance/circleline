@@ -1,1 +1,5 @@
 .DS_Store
+# Jeff Sriver's DRAFT source files: not for publication until he OKs it
+build/jeff/
+build/precompute.log
+__pycache__/

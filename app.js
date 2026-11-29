@@ -431,9 +431,10 @@
   // The nearest point on the network to (lat, lon): { ei, k, t, d, f } --
   // edge, segment (index into its flat point list), position on the segment,
   // distance in meters, and fraction of the way along the edge. Prefers edges
-  // an address can sit on (not a bridge, tunnel or stairway). null if nothing
-  // is within WALK_SNAP_M.
-  function walkSnap(lat, lon) {
+  // an address can sit on (not a bridge, tunnel or stairway) unless `indoor`
+  // (a point inside a building, like an airport gate, may snap to a corridor).
+  // null if nothing is within WALK_SNAP_M.
+  function walkSnap(lat, lon, indoor) {
     var x = lon * 1e6, y = lat * 1e6;
     var KX = 111320 * Math.cos(lat * Math.PI / 180) / 1e6, KY = 111132 / 1e6;
     var best = null, bestAny = null, seen = {};
@@ -457,7 +458,7 @@
         if (!bestAny || hit.d < bestAny.d) bestAny = hit;
       });
     });
-    return best || bestAny;
+    return indoor ? (bestAny || best) : (best || bestAny);
   }
 
   // A small binary min-heap of node indices keyed by distance.
@@ -495,8 +496,8 @@
   // Walk outward from a point: snap it, then Dijkstra up to the walk cap.
   // Returns { net: true, lat, lon, snap, dist, prev, stations: { id: { m, min,
   // node } } }, or { net: false } when the point is off the network.
-  function walkFrom(lat, lon) {
-    var snap = walkSnap(lat, lon);
+  function walkFrom(lat, lon, indoor) {
+    var snap = walkSnap(lat, lon, indoor);
     if (!snap) return { net: false, why: "off-network" };
     var cap = walkCapM(), N = WG.nx.length, ei0 = snap.ei, len0 = WG.elen[ei0];
     var dist = new Float64Array(N), prev = new Int32Array(N), heap = walkHeap(), i;
@@ -572,7 +573,7 @@
           if (!tiles[i]) return { net: false, why: "tiles" };
           walkAddTile(keys[i], tiles[i]);
         }
-        return walkFrom(ep.lat, ep.lon);
+        return walkFrom(ep.lat, ep.lon, ep.indoor);
       });
     }).catch(function () { return { net: false, why: "error" }; }).then(function (res) {
       if (!res.net && res.why !== "off-network") delete walkCache[key];   // retry later
@@ -1448,7 +1449,19 @@
   }
 
   /* ---- setting an endpoint (used by examples, permalinks, and geocode) -- */
+  // Midway Airport: any point on the airport (the airfield between Cicero and
+  // Central, 55th and 63rd -- where a geocoder's "Midway Airport" lands) becomes
+  // Gate B1, at the concourse's east end by the walkway to the CTA station.
+  // indoor: its walk starts on the concourse corridor, not the nearest street.
+  var MIDWAY_GATE = { lat: 41.788456, lon: -87.742437, label: "Midway Airport (Gate B1)" };
+  function snapMidway(ep) {
+    if (!ep || ep.airport || ep.ssl) return ep;
+    var onAirport = ep.lat > 41.7794 && ep.lat < 41.7940 && ep.lon > -87.7617 && ep.lon < -87.7416;
+    return onAirport ? { lat: MIDWAY_GATE.lat, lon: MIDWAY_GATE.lon, label: MIDWAY_GATE.label, indoor: true } : ep;
+  }
+
   function setEndpoint(which, ep) {
+    ep = snapMidway(ep);
     endpoints[which] = ep;
     prepareWalk(which);   // start fetching this end's street tiles now (memoized)
     var inp = document.getElementById(which);

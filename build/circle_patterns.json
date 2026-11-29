@@ -1,0 +1,472 @@
+{
+ "south": {
+  "stations": [
+   {
+    "id": "circle-linden",
+    "name": "Linden",
+    "lat": 42.073153,
+    "lon": -87.69073,
+    "min": 0
+   },
+   {
+    "id": "circle-central",
+    "name": "Central",
+    "lat": 42.063987,
+    "lon": -87.685617,
+    "min": 2
+   },
+   {
+    "id": "circle-noyes",
+    "name": "Noyes",
+    "lat": 42.058282,
+    "lon": -87.683337,
+    "min": 3
+   },
+   {
+    "id": "circle-foster",
+    "name": "Foster",
+    "lat": 42.05416,
+    "lon": -87.68356,
+    "min": 4
+   },
+   {
+    "id": "circle-davis",
+    "name": "Davis",
+    "lat": 42.04771,
+    "lon": -87.683543,
+    "min": 6
+   },
+   {
+    "id": "circle-dempster",
+    "name": "Dempster",
+    "lat": 42.041655,
+    "lon": -87.681602,
+    "min": 7
+   },
+   {
+    "id": "circle-main",
+    "name": "Main",
+    "lat": 42.033456,
+    "lon": -87.679538,
+    "min": 9
+   },
+   {
+    "id": "circle-south-blvd",
+    "name": "South Blvd",
+    "lat": 42.027612,
+    "lon": -87.678329,
+    "min": 10
+   },
+   {
+    "id": "circle-howard",
+    "name": "Howard",
+    "lat": 42.019063,
+    "lon": -87.672892,
+    "min": 12
+   },
+   {
+    "id": "circle-wilson",
+    "name": "Wilson",
+    "lat": 41.965481568,
+    "lon": -87.6579258145,
+    "min": 17
+   },
+   {
+    "id": "circle-belmont",
+    "name": "Belmont",
+    "lat": 41.939751,
+    "lon": -87.65338,
+    "min": 22
+   },
+   {
+    "id": "circle-fullerton",
+    "name": "Fullerton",
+    "lat": 41.9253003719,
+    "lon": -87.6528684398,
+    "min": 24
+   },
+   {
+    "id": "circle-north-clybourn",
+    "name": "North/Clybourn",
+    "lat": 41.910655,
+    "lon": -87.649177,
+    "min": 28
+   },
+   {
+    "id": "circle-clark-division",
+    "name": "Clark/Division",
+    "lat": 41.90392,
+    "lon": -87.631412,
+    "min": 31
+   },
+   {
+    "id": "circle-chicago-state",
+    "name": "Chicago/State",
+    "lat": 41.896671,
+    "lon": -87.628176,
+    "min": 33
+   },
+   {
+    "id": "circle-grand-state",
+    "name": "Grand/State",
+    "lat": 41.891665,
+    "lon": -87.628021,
+    "min": 35
+   },
+   {
+    "id": "circle-lake-state",
+    "name": "Lake/State",
+    "lat": 41.884809,
+    "lon": -87.627813,
+    "min": 37
+   },
+   {
+    "id": "circle-monroe-state",
+    "name": "Monroe/State",
+    "lat": 41.880745,
+    "lon": -87.627696,
+    "min": 38
+   },
+   {
+    "id": "circle-jackson-state",
+    "name": "Jackson/State",
+    "lat": 41.878153,
+    "lon": -87.627596,
+    "min": 39
+   },
+   {
+    "id": "circle-harrison",
+    "name": "Harrison",
+    "lat": 41.874039,
+    "lon": -87.627479,
+    "min": 41
+   },
+   {
+    "id": "circle-roosevelt-state",
+    "name": "Roosevelt/State",
+    "lat": 41.8673785311,
+    "lon": -87.6270314058,
+    "min": 42
+   },
+   {
+    "id": "circle-18th-clark",
+    "name": "18th/Clark",
+    "lat": 41.857661,
+    "lon": -87.630235,
+    "min": 45
+   },
+   {
+    "id": "circle-halsted-archer",
+    "name": "Halsted/Archer",
+    "lat": 41.84678,
+    "lon": -87.648088,
+    "min": 48
+   },
+   {
+    "id": "circle-ashland-archer",
+    "name": "Ashland/Archer",
+    "lat": 41.839234,
+    "lon": -87.665317,
+    "min": 50
+   },
+   {
+    "id": "circle-blue-island-cermak",
+    "name": "Blue Island/Cermak",
+    "lat": 41.851803,
+    "lon": -87.668797,
+    "min": 53
+   },
+   {
+    "id": "circle-18th-paulina",
+    "name": "18th/Paulina",
+    "lat": 41.857908,
+    "lon": -87.669147,
+    "min": 54
+   },
+   {
+    "id": "circle-roosevelt-imd",
+    "name": "Roosevelt - IMD",
+    "lat": 41.866207,
+    "lon": -87.669431,
+    "min": 56
+   },
+   {
+    "id": "circle-polk-imd",
+    "name": "Polk - IMD",
+    "lat": 41.871551,
+    "lon": -87.66953,
+    "min": 57
+   },
+   {
+    "id": "circle-imd-congress",
+    "name": "IMD - Congress",
+    "lat": 41.876079,
+    "lon": -87.669705,
+    "min": 59
+   },
+   {
+    "id": "circle-madison-united-ctr-elevated",
+    "name": "Madison - United Ctr (elevated)",
+    "lat": 41.880806,
+    "lon": -87.670114,
+    "min": 60
+   },
+   {
+    "id": "circle-ashland-lake-elevated",
+    "name": "Ashland/Lake (elevated)",
+    "lat": 41.885269,
+    "lon": -87.666969,
+    "min": 62
+   }
+  ]
+ },
+ "full": {
+  "stations": [
+   {
+    "id": "circle-linden",
+    "name": "Linden",
+    "lat": 42.073153,
+    "lon": -87.69073,
+    "min": 0
+   },
+   {
+    "id": "circle-central",
+    "name": "Central",
+    "lat": 42.063987,
+    "lon": -87.685617,
+    "min": 2
+   },
+   {
+    "id": "circle-noyes",
+    "name": "Noyes",
+    "lat": 42.058282,
+    "lon": -87.683337,
+    "min": 3
+   },
+   {
+    "id": "circle-foster",
+    "name": "Foster",
+    "lat": 42.05416,
+    "lon": -87.68356,
+    "min": 4
+   },
+   {
+    "id": "circle-davis",
+    "name": "Davis",
+    "lat": 42.04771,
+    "lon": -87.683543,
+    "min": 6
+   },
+   {
+    "id": "circle-dempster",
+    "name": "Dempster",
+    "lat": 42.041655,
+    "lon": -87.681602,
+    "min": 7
+   },
+   {
+    "id": "circle-main",
+    "name": "Main",
+    "lat": 42.033456,
+    "lon": -87.679538,
+    "min": 9
+   },
+   {
+    "id": "circle-south-blvd",
+    "name": "South Blvd",
+    "lat": 42.027612,
+    "lon": -87.678329,
+    "min": 10
+   },
+   {
+    "id": "circle-howard",
+    "name": "Howard",
+    "lat": 42.019063,
+    "lon": -87.672892,
+    "min": 12
+   },
+   {
+    "id": "circle-wilson",
+    "name": "Wilson",
+    "lat": 41.965481568,
+    "lon": -87.6579258145,
+    "min": 17
+   },
+   {
+    "id": "circle-belmont",
+    "name": "Belmont",
+    "lat": 41.939751,
+    "lon": -87.65338,
+    "min": 22
+   },
+   {
+    "id": "circle-fullerton",
+    "name": "Fullerton",
+    "lat": 41.9253003719,
+    "lon": -87.6528684398,
+    "min": 24
+   },
+   {
+    "id": "circle-north-clybourn",
+    "name": "North/Clybourn",
+    "lat": 41.910655,
+    "lon": -87.649177,
+    "min": 28
+   },
+   {
+    "id": "circle-clark-division",
+    "name": "Clark/Division",
+    "lat": 41.90392,
+    "lon": -87.631412,
+    "min": 31
+   },
+   {
+    "id": "circle-chicago-state",
+    "name": "Chicago/State",
+    "lat": 41.896671,
+    "lon": -87.628176,
+    "min": 33
+   },
+   {
+    "id": "circle-grand-state",
+    "name": "Grand/State",
+    "lat": 41.891665,
+    "lon": -87.628021,
+    "min": 35
+   },
+   {
+    "id": "circle-lake-state",
+    "name": "Lake/State",
+    "lat": 41.884809,
+    "lon": -87.627813,
+    "min": 37
+   },
+   {
+    "id": "circle-monroe-state",
+    "name": "Monroe/State",
+    "lat": 41.880745,
+    "lon": -87.627696,
+    "min": 38
+   },
+   {
+    "id": "circle-jackson-state",
+    "name": "Jackson/State",
+    "lat": 41.878153,
+    "lon": -87.627596,
+    "min": 39
+   },
+   {
+    "id": "circle-harrison",
+    "name": "Harrison",
+    "lat": 41.874039,
+    "lon": -87.627479,
+    "min": 41
+   },
+   {
+    "id": "circle-roosevelt-state",
+    "name": "Roosevelt/State",
+    "lat": 41.8673785311,
+    "lon": -87.6270314058,
+    "min": 42
+   },
+   {
+    "id": "circle-18th-clark",
+    "name": "18th/Clark",
+    "lat": 41.857661,
+    "lon": -87.630235,
+    "min": 45
+   },
+   {
+    "id": "circle-halsted-archer",
+    "name": "Halsted/Archer",
+    "lat": 41.84678,
+    "lon": -87.648088,
+    "min": 48
+   },
+   {
+    "id": "circle-ashland-archer",
+    "name": "Ashland/Archer",
+    "lat": 41.839234,
+    "lon": -87.665317,
+    "min": 50
+   },
+   {
+    "id": "circle-blue-island-cermak",
+    "name": "Blue Island/Cermak",
+    "lat": 41.851803,
+    "lon": -87.668797,
+    "min": 53
+   },
+   {
+    "id": "circle-18th-paulina",
+    "name": "18th/Paulina",
+    "lat": 41.857908,
+    "lon": -87.669147,
+    "min": 54
+   },
+   {
+    "id": "circle-roosevelt-imd",
+    "name": "Roosevelt - IMD",
+    "lat": 41.866207,
+    "lon": -87.669431,
+    "min": 56
+   },
+   {
+    "id": "circle-polk-imd",
+    "name": "Polk - IMD",
+    "lat": 41.871551,
+    "lon": -87.66953,
+    "min": 57
+   },
+   {
+    "id": "circle-imd-congress",
+    "name": "IMD - Congress",
+    "lat": 41.876079,
+    "lon": -87.669705,
+    "min": 59
+   },
+   {
+    "id": "circle-madison-united-ctr-subway",
+    "name": "Madison - United Ctr (subway)",
+    "lat": 41.881833,
+    "lon": -87.670075,
+    "min": 61
+   },
+   {
+    "id": "circle-ashland-lake-subway",
+    "name": "Ashland/Lake (subway)",
+    "lat": 41.887283,
+    "lon": -87.667037,
+    "min": 62
+   },
+   {
+    "id": "circle-chicago-ashland",
+    "name": "Chicago/Ashland",
+    "lat": 41.896073,
+    "lon": -87.667281,
+    "min": 64
+   },
+   {
+    "id": "circle-division-milwaukee-new-lower-platform",
+    "name": "Division/Milwaukee (new lower platform)",
+    "lat": 41.903675,
+    "lon": -87.667492,
+    "min": 65
+   },
+   {
+    "id": "circle-north-ashland",
+    "name": "North/Ashland",
+    "lat": 41.91096,
+    "lon": -87.665673,
+    "min": 67
+   },
+   {
+    "id": "circle-north-clybourn-new-lower-platform",
+    "name": "North/Clybourn (new lower platform)",
+    "lat": 41.910655,
+    "lon": -87.649177,
+    "min": 70
+   }
+  ]
+ }
+}

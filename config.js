@@ -54,7 +54,7 @@ window.PLANNER_CONFIG = {
     {
       title: "Midway Airport to the Illinois Medical District",
       blurb: "Orange Line to Ashland/Archer, then the Circle Line up the new link to Congress.",
-      from: { label: "Midway Airport",            lat: 41.7862, lon: -87.7442 },
+      from: { label: "Midway Airport (Gate B1)",   lat: 41.788456, lon: -87.742437 },
       to:   { label: "Rush University Medical Center", lat: 41.8746, lon: -87.6690 }
     },
     {
