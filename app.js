@@ -136,6 +136,12 @@
   function keyShort(key) {
     return key.length === 1 ? PROP_NAME[key] : (key.length === 2 ? "both together" : "all three together");
   }
+  // Short names for the comparison list.
+  function CMP_NAME(key) {
+    if (key === "today") return "Today";
+    if (key.length > 1) return key.length === 2 ? "Both together" : "All three together";
+    return key === "c" ? "Circle Line (" + phaseLabel() + ")" : key === "x" ? "CrossTowner + RLE" : "Western BRT";
+  }
   function phaseLabel() {
     var ph = CFG.phases.filter(function (x) { return x.id === PHASE; })[0];
     return ph ? ph.label : PHASE;
@@ -665,10 +671,11 @@
 
   // The single closest station to a point, ignoring the walk cap — used to
   // explain *why* a trip found no route (usually: the nearest station is too
-  // far to walk).
+  // far to walk). Only stations on the proposals that are switched on.
   function nearestAnyStation(lat, lon) {
-    var best = null, bestKm = Infinity;
+    var best = null, bestKm = Infinity, key = widestKey();
     for (var i = 0; i < stations.length; i++) {
+      if (!boardable(stations[i], key)) continue;
       var km = haversineKm(lat, lon, stations[i].lat, stations[i].lon);
       if (km < bestKm) { bestKm = km; best = stations[i]; }
     }
@@ -730,6 +737,25 @@
   }
 
   /* ---- the core lookup: best door-to-door total for one network --------- */
+  // Adding a proposal can't make the best trip slower: a rider can ignore it.
+  // But the routing engine's 30-minute median sometimes puts the combined
+  // network a few minutes behind one of its parts (about 1% of station pairs)
+  // on the very same itinerary. So the combined result is at least as fast as
+  // each single proposal's trip -- when that trip only uses service the
+  // combination keeps (the Circle replaces the Purple Line, the BRT the X49).
+  var DROPPED_BY = { c: ["P"], b: ["X49"], x: [] };
+  function floorCombined(res, keys) {
+    keys.forEach(function (combo) {
+      if (combo.length < 2) return;
+      var gone = [];
+      combo.split("").forEach(function (k) { gone = gone.concat(DROPPED_BY[k]); });
+      combo.split("").forEach(function (k) {
+        var r = res[k];
+        if (!r || (r.legs || []).some(function (l) { return gone.indexOf(l.line) >= 0; })) return;
+        if (!res[combo] || r.total < res[combo].total) res[combo] = r;
+      });
+    });
+  }
   function bestTotal(network, slice) {
     // Both ends on the South Shore: a direct ride, not a hub graft.
     if (endpoints.from && endpoints.from.ssl && endpoints.to && endpoints.to.ssl) {
@@ -929,7 +955,7 @@
     function card(title, accent, r, net) {
       if (!r) return '<div class="card"><div class="card-body py-2 px-3">' +
         '<h2 class="h6 mb-1">' + title + '</h2>' +
-        '<p class="text-secondary small mb-0">No rail trip found.</p></div></div>';
+        '<p class="text-secondary small mb-0">No trip found.</p></div></div>';
       // Where the rider really boards and alights. The matrix cell's total can
       // include r5r walking them from the station we looked the cell up under to
       // a neighbouring one -- the legs say where -- so measure the access and
@@ -1082,7 +1108,7 @@
           ? 'Possible with these proposals; fastest <span class="faster-with">with ' + keyShort(best) + '</span>'
           : 'Possible only <span class="faster-with">with ' + keyShort(best) + '</span>') +
         ': ' + fmtMin(res[best].total) + '</span></span></div>' +
-        '<div class="small text-secondary mt-1">Today there\'s no rail trip here: no station is within a ' +
+        '<div class="small text-secondary mt-1">Today there\'s no trip here: no station is within a ' +
         CFG.maxWalkMin + '-minute walk of one end.</div>';
     } else if (today && best) {
       var d = saved(best), several = keys.length > 1;
@@ -1091,32 +1117,41 @@
         ? '<div><span class="faster" role="status"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">' +
           '<path d="M2 7.5 6.5 12 16 2" fill="none" stroke="#05331a" stroke-width="3.2" stroke-linecap="round" ' +
           'stroke-linejoin="round"/></svg><span>' + d + (d === 1 ? " minute" : " minutes") + ' faster ' +
-          '<span class="faster-with">with ' + keyShort(best) + '</span></span></span></div>' +
-          (several ? '<div class="small text-secondary mt-1">' + keys.map(function (k) {
-            var s = saved(k);
-            var n = keyShort(k); return n.charAt(0).toUpperCase() + n.slice(1) + ": " +
-              (s == null ? "no trip" : s > 0 ? s + " min faster" : s < 0 ? (-s) + " min slower" : "same time");
-          }).join(" · ") + '</div>' : "")
+          '<span class="faster-with">with ' + keyShort(best) + '</span></span></span></div>'
         : '<div class="not-faster small">' + (several ? "None of these proposals makes this trip faster."
             : (d < 0 ? keyShort(best).charAt(0).toUpperCase() + keyShort(best).slice(1) + " is " + (-d) + " min slower here."
                      : "Same total time on this trip.")) + '</div>';
     }
-    var mapPick = keys.length > 1
-      ? '<div class="small mt-2" id="map-pick">Map shows: ' + keys.map(function (k) {
-          return '<button type="button" class="btn btn-link btn-sm p-0 align-baseline me-2" data-key="' + k + '"' +
-            (k === best ? ' aria-pressed="true" style="font-weight:600"' : '') + '>' + keyShort(k) + '</button>';
-        }).join("") + '</div>'
+    // One row per option -- its total and the minutes it saves over today --
+    // that doubles as the map switcher: the pressed row is the trip drawn.
+    var shown = best || "today";
+    var row = function (k) {
+      var r = k === "today" ? today : res[k], s = k === "today" ? null : saved(k);
+      var diff = k === "today" ? (today ? "" : '<span class="cmp-diff">no trip</span>')
+        : !r ? '<span class="cmp-diff">no trip</span>'
+        : s == null ? '<span class="cmp-diff cmp-new">new trip</span>'
+        : s > 0 ? '<span class="cmp-diff cmp-gain">&minus;' + s + ' min</span>'
+        : s < 0 ? '<span class="cmp-diff cmp-loss">+' + (-s) + ' min</span>'
+        : '<span class="cmp-diff">same</span>';
+      return '<li><button type="button" class="cmp-row" data-key="' + k + '" aria-pressed="' + (k === shown) + '"' +
+        (r ? "" : " disabled") + ' style="--acc:' + (k === "today" ? "#3A4750" : keyAccent(k)) + '">' +
+        '<span class="cmp-dot"></span><span class="cmp-name">' + CMP_NAME(k) + '</span>' +
+        '<span class="cmp-time">' + (r ? fmtMin(r.total) : "&ndash;") + '</span>' + diff +
+        '<span class="cmp-map">on map</span></button></li>';
+    };
+    var compare = keys.length && (today || best)
+      ? '<div class="cmp mt-2"><div class="cmp-head">Compare &middot; tap one to see it on the map</div>' +
+        '<ul class="cmp-list">' + ["today"].concat(keys).map(row).join("") + '</ul></div>'
       : "";
     el.innerHTML =
       card("Today", "#3A4750", today, "today") +
       keys.map(function (k) { return card(keyTitle(k), keyAccent(k), res[k], k); }).join("") +
-      delta + mapPick;
-    el.querySelectorAll("#map-pick [data-key]").forEach(function (btn) {
+      delta + compare;
+    el.querySelectorAll(".cmp-row").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        el.querySelectorAll("#map-pick [data-key]").forEach(function (b) {
-          b.style.fontWeight = b === btn ? "600" : ""; b.setAttribute("aria-pressed", b === btn);
-        });
-        drawRoute(lastPlan.today, lastPlan.res[btn.dataset.key]);
+        el.querySelectorAll(".cmp-row").forEach(function (b) { b.setAttribute("aria-pressed", b === btn); });
+        var k = btn.dataset.key;
+        drawRoute(lastPlan.today, k === "today" ? null : lastPlan.res[k]);
       });
     });
     // The methodology note lives in the footer, below the divider — set it here
@@ -1151,17 +1186,18 @@
       ? '<p class="mb-2">' + far.map(function (e) {
           var mi = (e.n.km * 0.621371).toFixed(1), w = walks[e.side];
           return (w && w.net)
-            ? "Your " + e.label + " is more than a <b>" + cap + "-minute walk</b> from any station by street " +
+            ? "Your " + e.label + " is more than a <b>" + cap + "-minute walk</b> from any " + (BRT ? "station or BRT stop" : "station") + " by street " +
               "(the nearest, " + stationLabel(e.n.station) + ", is " + mi + " mi away as the crow flies)."
             : "Your " + e.label + " is about a <b>" + Math.round(e.n.walk) +
               "-minute walk</b> from the nearest station (" + stationLabel(e.n.station) + ", " + mi + " mi away).";
         }).join(" ") + '</p>'
-      : '<p class="mb-2">There\'s no rail connection between these two points in the network.</p>';
+      : '<p class="mb-2">There\'s no transit connection between these two points in the network.</p>';
+    var stop = BRT ? "station or Western BRT stop" : "station";
     return '<div class="alert alert-warning" role="alert">' +
-      '<h2 class="h5 alert-heading mb-2">🚫 No rail trip found</h2>' + why +
-      '<p class="mb-0 small">A trip needs a train station within a ' + cap +
-      '-minute walk of <em>each</em> end. The trip planner doesn\'t include bus routes yet, ' +
-      'so it can\'t plan a bus ride to the station. Try an address closer to a station.</p></div>';
+      '<h2 class="h5 alert-heading mb-2">🚫 No trip found</h2>' + why +
+      '<p class="mb-0 small">A trip needs a ' + stop + ' within a ' + cap +
+      '-minute walk of <em>each</em> end. The trip planner doesn\'t plan a ride on a regular bus ' +
+      'to reach one. Try an address closer to a ' + stop + '.</p></div>';
   }
 
   function sliceLabel(id) {
@@ -1387,21 +1423,61 @@
    * piece between them (turf handles endpoint order). Falls back to a simple
    * vertex-index slice if turf did not load.
    */
+  // Every separate pass of a line [[lon, lat], ...] near a point: [{ loc, d }],
+  // loc = km along the line, d = km away. A pass is a run of segments within
+  // 50 m of the closest approach; runs farther than 300 m apart are separate.
+  function passes(c, lat, lon) {
+    var kx = 111.32 * Math.cos(lat * Math.PI / 180), ky = 110.54;
+    var segs = [], loc = 0, min = Infinity;
+    for (var i = 1; i < c.length; i++) {
+      var ax = (c[i - 1][0] - lon) * kx, ay = (c[i - 1][1] - lat) * ky;
+      var bx = (c[i][0] - lon) * kx, by = (c[i][1] - lat) * ky;
+      var dx = bx - ax, dy = by - ay, L = Math.sqrt(dx * dx + dy * dy);
+      var t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (L * L))) : 0;
+      var d = Math.sqrt(Math.pow(ax + t * dx, 2) + Math.pow(ay + t * dy, 2));
+      segs.push({ loc: loc + t * L, d: d });
+      loc += L; if (d < min) min = d;
+    }
+    var out = [];
+    segs.forEach(function (s) {
+      if (s.d > min + 0.05) return;
+      var last = out[out.length - 1];
+      if (last && s.loc - last.loc < 0.3) { if (s.d < last.d) { last.loc = s.loc; last.d = s.d; } }
+      else out.push({ loc: s.loc, d: s.d });
+    });
+    return out;
+  }
   function clipLine(code, aLat, aLon, bLat, bLon) {
     var chains = lineChains(code);
     if (!chains || !chains.length) return null;
 
     if (window.turf) {
-      var A = turf.point([aLon, aLat]), B = turf.point([bLon, bLat]);
-      var best = null, bestScore = Infinity;
+      // A line can pass the same spot more than once: the full Circle runs
+      // Linden -> North/Clybourn -> around the loop -> back to North/Clybourn,
+      // and nearestPointOnLine only finds one pass. So find every pass near
+      // each station (and go round a closed ring twice, so a slice can wrap
+      // past its seam) and keep the shortest slice between them.
+      var pairs = [];
       chains.forEach(function (ls) {
-        var na = turf.nearestPointOnLine(ls, A), nb = turf.nearestPointOnLine(ls, B);
-        var score = na.properties.dist + nb.properties.dist;   // km
-        if (score < bestScore) { bestScore = score; best = { ls: ls, na: na, nb: nb }; }
+        var c = ls.geometry.coordinates, f = c[0], l = c[c.length - 1];
+        if (c.length > 3 && Math.abs(f[0] - l[0]) < 4e-4 && Math.abs(f[1] - l[1]) < 4e-4)
+          ls = turf.lineString(c.concat(c.slice(1)));
+        var ha = passes(ls.geometry.coordinates, aLat, aLon), hb = passes(ls.geometry.coordinates, bLat, bLon);
+        ha.forEach(function (pa) {
+          hb.forEach(function (pb) {
+            pairs.push({ ls: ls, a: pa.loc, b: pb.loc, d: pa.d + pb.d, len: Math.abs(pa.loc - pb.loc) });
+          });
+        });
       });
-      if (!best) return null;
-      var sliced = turf.lineSlice(best.na, best.nb, best.ls);
-      return sliced.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+      if (!pairs.length) return null;
+      // The ends must land on the stations (within 100 m of the best fit); then the shortest.
+      var dMin = Math.min.apply(null, pairs.map(function (x) { return x.d; }));
+      var best = pairs.filter(function (x) { return x.d <= dMin + 0.1; })
+        .sort(function (x, y) { return x.len - y.len; })[0];
+      if (best.a === best.b) return null;
+      var sliced = turf.lineSliceAlong(best.ls, Math.min(best.a, best.b), Math.max(best.a, best.b));
+      var out = sliced.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+      return best.a > best.b ? out.reverse() : out;
     }
 
     // Fallback (no turf): nearest-vertex slice on the best raw chain.
@@ -1510,9 +1586,15 @@
     // Clinton St — is drawn as a *walk*, since that connection is on foot, not a
     // one-seat ride. Orients the geometry to run from -> to.
     var WALK_GAP2 = 6.4e-7;   // (~90 m)^2 in deg^2
-    function drawClipped(code, from, to, color) {
+    // A bus with no street path (Pace) is drawn straight but dashed, so it
+    // doesn't read as the bus's actual route.
+    function busStraight(latlngs, color) {
+      L.polyline(latlngs, { color: "#ffffff", weight: 8, opacity: 0.9 }).addTo(routeLayer);
+      L.polyline(latlngs, { color: color, weight: 4, opacity: 0.9, dashArray: "8 8" }).addTo(routeLayer);
+    }
+    function drawClipped(code, from, to, color, bus) {
       var geom = clipLine(code, from[0], from[1], to[0], to[1]);
-      if (!geom || !geom.length) { ride([from, to], color); allPts.push(from); allPts.push(to); return; }
+      if (!geom || !geom.length) { (bus ? busStraight : ride)([from, to], color); allPts.push(from); allPts.push(to); return; }
       if (d2(geom[geom.length - 1], from[0], from[1]) < d2(geom[0], from[0], from[1])) geom = geom.slice().reverse();
       var g0 = geom[0], gN = geom[geom.length - 1], line = geom.slice();
       if (d2(from, g0[0], g0[1]) > WALK_GAP2) drawWalk([from, g0]); else line = [from].concat(line);
@@ -1557,6 +1639,7 @@
         }
         if (from && to) {
           if (leg.ssl) drawSSLLeg(leg, from, to);
+          else if (leg.mode === "BUS" && !(LINES && LINES[leg.line])) drawClipped("BUS_" + leg.line, from, to, lineColor(leg.line), true);
           else drawClipped(leg.line, from, to, lineColor(leg.line));
         }
         if (to) { prevPt = to; prevSt = toSt; }
@@ -2023,6 +2106,7 @@
           .then(function (r) {
             var res = {};
             keys.forEach(function (k, i) { res[k] = r[i + 1]; });
+            floorCombined(res, keys);
             return { today: r[0], res: res, keys: keys };
           });
       }).then(function (o) {
@@ -2152,7 +2236,8 @@
       loadJSON(dataURL("/ats.json")).catch(function () { return null; }),
       loadJSON(dataURL("/southshore.json")).catch(function () { return null; }),
       loadJSON(dataURL("/matrix/manifest.json")).catch(function () { return null; }),
-      loadJSON(dataURL("/western_brt.json")).catch(function () { return null; })
+      loadJSON(dataURL("/western_brt.json")).catch(function () { return null; }),
+      loadJSON(dataURL("/bus_shapes.json")).catch(function () { return null; })
     ]).then(function (r) {
       // Does this matrix itemize its walking? It's a property of the whole
       // build, not of one cell: 8.8% of cells legitimately have no walk at all
@@ -2173,6 +2258,9 @@
       initSSL(r[4]);             // South Shore Line graft (adds LINES.SSL)
       stations.forEach(function (s) { if (s.on_circle && !s.exists_today) s.on_cta_rail = true; });
       if (r[6] && r[6].line) LINES.WBRT = [r[6].line];   // the Western BRT, for the map and clipping
+      // CTA bus routes' street paths, as BUS_<route> so a bus never shadows a
+      // rail line's code (build/build_bus_shapes.py).
+      Object.keys(r[7] || {}).forEach(function (k) { LINES["BUS_" + k] = r[7][k]; });
       setPhase(PHASE);           // the Circle Line overlay and its clipping geometry
       setProposals(CIRCLE, XTOWN, BRT);
       document.querySelectorAll("[name=phase]").forEach(function (el) {

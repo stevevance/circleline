@@ -98,6 +98,25 @@
   .not-faster{ background:#eef1f3; color:#3a4750; border-radius:8px; padding:.6rem .9rem; }
   @keyframes faster-pop{ from{ transform:scale(.85); opacity:0; } to{ transform:none; opacity:1; } }
   @media (prefers-reduced-motion: reduce){ .faster{ animation:none; } }
+  /* The comparison list under the cards; the pressed row is the trip on the map. */
+  .cmp-head{ font-size:.8rem; color:#5c6770; margin-bottom:.25rem; }
+  .cmp-list{ list-style:none; margin:0; padding:0; border:1px solid #dde2e6; border-radius:8px; overflow:hidden; }
+  .cmp-list li + li{ border-top:1px solid #eef1f3; }
+  .cmp-row{ display:flex; align-items:center; gap:.6rem; width:100%; padding:.45rem .75rem; border:0;
+            border-left:4px solid transparent; background:#fff; text-align:left; font-size:.9rem; color:#1f2a30; }
+  .cmp-row:hover:not(:disabled){ background:#f5f7f8; }
+  .cmp-row:disabled{ color:#8a959c; cursor:default; }
+  .cmp-row[aria-pressed="true"]{ background:#f1f4f6; border-left-color:var(--acc); }
+  .cmp-dot{ flex:none; width:.7rem; height:.7rem; border-radius:50%; background:var(--acc); }
+  .cmp-name{ flex:1; min-width:0; }
+  .cmp-time{ font-weight:700; font-variant-numeric:tabular-nums; }
+  .cmp-diff{ min-width:4.2rem; text-align:right; font-size:.8rem; color:#5c6770; font-variant-numeric:tabular-nums; }
+  .cmp-gain{ color:#0b6b3a; font-weight:700; }
+  .cmp-loss{ color:#b02a1a; font-weight:600; }
+  .cmp-new{ color:#0b6b3a; font-weight:600; }
+  .cmp-map{ visibility:hidden; width:3.4rem; text-align:right; font-size:.7rem; text-transform:uppercase;
+             letter-spacing:.04em; color:#5c6770; }
+  .cmp-row[aria-pressed="true"] .cmp-map{ visibility:visible; }
 </style>
 </head>
 <body class="d-flex flex-column">

@@ -108,6 +108,13 @@ log is `build/droplet-run.log`. The SSH key (`~/.ssh/id_ed25519`) must be in the
 agent; the script reloads it from the macOS Keychain if it can. If the Mac
 crashes mid-run, delete the droplet by hand (`doctl compute droplet list`).
 
+## Bus routes on the map
+
+`python3 build/build_bus_shapes.py` writes `data/bus_shapes.json`, the street path of each CTA
+bus route (from CTA's GTFS with `shapes.txt`, `$BTT/analysis/cta_live_gtfs/`), so the map traces
+a bus leg along its route. It doesn't affect routing. Pace's feed has no shapes, so Pace legs
+draw as a dashed straight line.
+
 ## Not modeled yet
 
 - The new Metra infill stations in the GeoJSON (Ashland on BNSF/HC, Archer on
