@@ -4,7 +4,9 @@ https://circle.stevevance.net/
 
 A rough-draft trip planner that compares Chicago-area transit trips today with trips on
 the proposed CTA Circle Line, a re-routed and extended Purple Line, in either of its two
-phases.
+phases. It can also compare an assumed Western Avenue bus rapid transit line
+(Howard to 79th) and the CrossTowner tunnel with the Red Line Extension, each alone
+and all together.
 
 **This is a draft.** The schedule and alignment are Jeff Sriver's DRAFT of 26 August 2026,
 and they may change. Routed with Conveyal R5 (r5r) by Steven Vance. Map data ©

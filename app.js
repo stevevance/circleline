@@ -2,10 +2,12 @@
  * app.js -- CTA Circle Line trip planner, a ROUGH DRAFT (static, client-side).
  *
  * A copy of the CrossTowner planner (planner/app.js) pointed at Jeff Sriver's
- * proposed Circle Line (DRAFT 26-Aug-2026). The "scenario" network is the
- * Circle Line in one of two phases, picked with the phase switch: PHASE
- * "south" (the South Segment alone) or "full" (North & South Segments); its
- * shards live in data/matrix/<phase>/. See analysis/circle/.
+ * proposed Circle Line (DRAFT 26-Aug-2026), with an assumed Western Avenue
+ * BRT to compare. Each proposal is toggled on or off; the Circle Line runs in
+ * one of two phases (PHASE "south", the South Segment, or "full"). Every
+ * active combination is its own precomputed network -- "c" (Circle), "b"
+ * (BRT), "cb" (both) -- in data/matrix/<phase>/, brt/ or <phase>_brt/ (see
+ * netDir). See build/.
  *
  * Flow:
  *   1. The user types an origin and destination address; each is geocoded via
@@ -86,8 +88,54 @@
   var stationById = {};       // station id -> station (for airport egress lookup)
   var endpoints = { from: null, to: null };  // {lat,lon,label}
   var PHASE = CFG.defaultPhase || "south";   // Circle Line phase: "south" | "full"
-  // The matrix folder for a network: the scenario is the current phase.
-  function netDir(network) { return network === "scenario" ? PHASE : network; }
+  // Proposals, each toggled on or off: the Circle Line (in PHASE), the
+  // CrossTowner with the Red Line Extension (as on tunnel.stevevance.net), and
+  // the assumed Western Avenue BRT. A network key is "today" or the letters of
+  // the proposals it includes, in this order: "c" Circle, "x" CrossTowner,
+  // "b" BRT -- e.g. "cb", "cxb".
+  var CIRCLE = CFG.circleDefault !== false, XTOWN = CFG.crosstownerDefault === true, BRT = CFG.brtDefault !== false;
+  var hasC = function (key) { return key !== "today" && key.indexOf("c") >= 0; };
+  var hasX = function (key) { return key !== "today" && key.indexOf("x") >= 0; };
+  var hasB = function (key) { return key !== "today" && key.indexOf("b") >= 0; };
+  // The matrix folder for a network key: south, full, x, brt, south_x_brt, ...
+  function netDir(key) {
+    if (key === "today") return "today";
+    return [hasC(key) ? PHASE : null, hasX(key) ? "x" : null, hasB(key) ? "brt" : null]
+      .filter(Boolean).join("_");
+  }
+  // The proposal networks to plan, in card order: each proposal alone, then
+  // all the active ones together.
+  function activeKeys() {
+    var on = (CIRCLE ? "c" : "") + (XTOWN ? "x" : "") + (BRT ? "b" : "");
+    var k = on.split("");
+    if (on.length > 1) k.push(on);
+    return k;
+  }
+  // The most permissive active network (for "why no route" checks).
+  function widestKey() {
+    var on = (CIRCLE ? "c" : "") + (XTOWN ? "x" : "") + (BRT ? "b" : "");
+    return on || "today";
+  }
+  // Can a rider board at station s on network `key`?
+  function boardable(s, key) {
+    if (s.exists_today) return true;
+    return (hasC(key) && (s.circle_phases || []).indexOf(PHASE) >= 0) ||
+           (hasX(key) && !!(s.on_crosstowner || s.on_rle)) ||
+           (hasB(key) && !!s.on_brt);
+  }
+  var PROP_NAME = { c: "the Circle Line", x: "the CrossTowner + Red Line Extension", b: "Western BRT" };
+  var PROP_TITLE = { c: "the Circle Line", x: "CrossTowner + Red Line Extension", b: "Western BRT (assumed)" };
+  function keyTitle(key) {
+    if (key.length === 1) return "With " + PROP_TITLE[key] + (key === "c" ? " (" + phaseLabel() + ")" : "");
+    return "With " + (key.length === 2 ? "both" : "all three") + " (" + key.split("").map(function (k) {
+      return k === "c" ? "Circle Line, " + phaseLabel() : k === "x" ? "CrossTowner + RLE" : "Western BRT";
+    }).join(" + ") + ")";
+  }
+  var KEY_ACCENT_ONE = { c: "#522398", x: "#0B7285", b: "#D9480F" };
+  function keyAccent(key) { return key.length === 1 ? KEY_ACCENT_ONE[key] : "#3B5B4F"; }
+  function keyShort(key) {
+    return key.length === 1 ? PROP_NAME[key] : (key.length === 2 ? "both together" : "all three together");
+  }
   function phaseLabel() {
     var ph = CFG.phases.filter(function (x) { return x.id === PHASE; })[0];
     return ph ? ph.label : PHASE;
@@ -606,11 +654,8 @@
     var cands = [];
     for (var i = 0; i < stations.length; i++) {
       var s = stations[i];
-      // On the "today" network, only stations that exist today are boardable;
-      // scenario allows the infill stations too.
-      if (network === "today" && !s.exists_today) continue;
-      if (network === "scenario" && !s.exists_today &&
-          (s.circle_phases || []).indexOf(PHASE) < 0) continue;
+      // Today, only stations that exist today; a proposal adds its own stops.
+      if (!boardable(s, network)) continue;
       var w = walkTo(side, s);
       if (w) cands.push({ station: s, walk: w.min, est: w.est });
     }
@@ -869,10 +914,14 @@
     }
   }
 
-  function renderResults(slice, today, scen) {
+  // `res` holds each active proposal's result by network key ("c", "b", "cb").
+  var lastPlan = null;   // { today, res } -- for "Show on map"
+  function renderResults(slice, today, res) {
     showMapLoading(false);
     var el = document.getElementById("results");
-    if (!today && !scen) {
+    var keys = activeKeys().filter(function (k) { return k in res; });
+    lastPlan = { today: today, res: res };
+    if (!today && !keys.some(function (k) { return res[k]; })) {
       el.innerHTML = noRouteHtml();
       scrollToResults(el);
       return;
@@ -978,7 +1027,7 @@
           // corridor often runs more often in the scenario (added X-route trains).
           // The South Shore leg is a scheduled transfer, so its typical wait is a
           // real part of the total (not folded into a median) — show it plainly.
-          var freqTxt = leg.freq ? '<div class="text-secondary">a train every ~' + leg.freq + ' min' +
+          var freqTxt = leg.freq ? '<div class="text-secondary">a ' + (leg.mode === "BUS" ? "bus" : "train") + ' every ~' + leg.freq + ' min' +
             (leg.ssl && leg.wait ? ', about ' + leg.wait + ' min typical wait' : '') + '</div>' : '';
           var transferInto = leg.ssl ? ' <span class="text-secondary">(transfer to the South Shore Line)</span>' : '';
           var wm = waitOf[i] != null ? Math.round(waitOf[i]) : 0;
@@ -1019,22 +1068,57 @@
         wc + sub +
         '<ol class="mb-0 ps-3 small">' + steps + '</ol></div></div>';
     }
+    // The proposal that saves the most (ties go to the simpler one: card order).
+    var best = null;
+    keys.forEach(function (k) { if (res[k] && (!best || res[k].total < res[best].total - 0.5)) best = k; });
+    var saved = function (k) { return today && res[k] ? Math.round(today.total - res[k].total) : null; };
     var delta = "";
-    if (today && scen) {
-      var d = Math.round(today.total - scen.total);
+    if (!keys.length) {
+      delta = '<div class="not-faster small">Turn on a proposal above to compare it with today.</div>';
+    } else if (!today && best) {
+      // No trip today (usually: no station within the walk cap), but a proposal makes one.
+      var n = keys.filter(function (k) { return res[k]; }).length;
+      delta = '<div><span class="faster" role="status"><span>' + (n > 1
+          ? 'Possible with these proposals; fastest <span class="faster-with">with ' + keyShort(best) + '</span>'
+          : 'Possible only <span class="faster-with">with ' + keyShort(best) + '</span>') +
+        ': ' + fmtMin(res[best].total) + '</span></span></div>' +
+        '<div class="small text-secondary mt-1">Today there\'s no rail trip here: no station is within a ' +
+        CFG.maxWalkMin + '-minute walk of one end.</div>';
+    } else if (today && best) {
+      var d = saved(best), several = keys.length > 1;
       // faster: the cab ride film's green pill with a tick; otherwise a plain note
       delta = d > 0
         ? '<div><span class="faster" role="status"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">' +
           '<path d="M2 7.5 6.5 12 16 2" fill="none" stroke="#05331a" stroke-width="3.2" stroke-linecap="round" ' +
           'stroke-linejoin="round"/></svg><span>' + d + (d === 1 ? " minute" : " minutes") + ' faster ' +
-          '<span class="faster-with">with the Circle Line</span></span></span></div>'
-        : '<div class="not-faster small">' + (d < 0 ? "The Circle Line is " + (-d) + " min slower here."
-                                                   : "Same total time on this trip.") + '</div>';
+          '<span class="faster-with">with ' + keyShort(best) + '</span></span></span></div>' +
+          (several ? '<div class="small text-secondary mt-1">' + keys.map(function (k) {
+            var s = saved(k);
+            var n = keyShort(k); return n.charAt(0).toUpperCase() + n.slice(1) + ": " +
+              (s == null ? "no trip" : s > 0 ? s + " min faster" : s < 0 ? (-s) + " min slower" : "same time");
+          }).join(" · ") + '</div>' : "")
+        : '<div class="not-faster small">' + (several ? "None of these proposals makes this trip faster."
+            : (d < 0 ? keyShort(best).charAt(0).toUpperCase() + keyShort(best).slice(1) + " is " + (-d) + " min slower here."
+                     : "Same total time on this trip.")) + '</div>';
     }
+    var mapPick = keys.length > 1
+      ? '<div class="small mt-2" id="map-pick">Map shows: ' + keys.map(function (k) {
+          return '<button type="button" class="btn btn-link btn-sm p-0 align-baseline me-2" data-key="' + k + '"' +
+            (k === best ? ' aria-pressed="true" style="font-weight:600"' : '') + '>' + keyShort(k) + '</button>';
+        }).join("") + '</div>'
+      : "";
     el.innerHTML =
       card("Today", "#3A4750", today, "today") +
-      card("With the Circle Line (" + phaseLabel() + ")", "#522398", scen, "scenario") +
-      delta;
+      keys.map(function (k) { return card(keyTitle(k), keyAccent(k), res[k], k); }).join("") +
+      delta + mapPick;
+    el.querySelectorAll("#map-pick [data-key]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        el.querySelectorAll("#map-pick [data-key]").forEach(function (b) {
+          b.style.fontWeight = b === btn ? "600" : ""; b.setAttribute("aria-pressed", b === btn);
+        });
+        drawRoute(lastPlan.today, lastPlan.res[btn.dataset.key]);
+      });
+    });
     // The methodology note lives in the footer, below the divider — set it here
     // because the slice label is dynamic.
     var note = document.getElementById("method-note");
@@ -1044,7 +1128,7 @@
       'is routed in your browser, and walking inside the trip — to the platform, at a transfer, or out at the far ' +
       'end — comes from the trip planning engine, so the steps add up to the total. Walks to proposed stations ' +
       'start from assumed entrances. The line you board reflects a representative departure at this time.';
-    drawRoute(today, scen);
+    drawRoute(today, best ? res[best] : null);
     scrollToResults(el);
   }
 
@@ -1061,7 +1145,7 @@
     // street network when it was routed, which can be the case even though a
     // station looks close as the crow flies (across a river or a rail yard).
     var far = ends.filter(function (e) {
-      return e.n && !candidateStations(endpoints[e.side], "scenario", e.side).length;
+      return e.n && !candidateStations(endpoints[e.side], widestKey(), e.side).length;
     });
     var why = far.length
       ? '<p class="mb-2">' + far.map(function (e) {
@@ -1105,14 +1189,39 @@
     window.addEventListener("resize", function () { map.invalidateSize(); });
   }
 
-  /* ---- the Circle Line overlay ------------------------------------------ */
-  // The current phase's line and stations, drawn under any trip. New stations
-  // get a white-ringed dot; stations that exist today, a small one.
+  /* ---- the proposals' overlay ------------------------------------------- */
+  // The proposals that are turned on, drawn under any trip: the Circle Line in
+  // the current phase, and the Western BRT. New stations get a white-ringed
+  // dot; stations that exist today, a small one.
   var circleLayer = null;
   function drawCircle() {
     if (!map) return;
     if (circleLayer) circleLayer.clearLayers(); else circleLayer = L.layerGroup().addTo(map);
-    var parts = LINES && LINES["CL_" + PHASE];
+    if (XTOWN && LINES) {
+      ["X1", "X2", "X3", "X4", "X5", "X6", "RLE"].forEach(function (code) {
+        (LINES[code] || []).forEach(function (part) {
+          L.polyline(part.map(function (c) { return [c[1], c[0]]; }),
+                     { color: code === "RLE" ? "#C60C30" : "#0B7285", weight: 3, opacity: 0.4 }).addTo(circleLayer);
+        });
+      });
+      stations.forEach(function (s) {
+        if (s.exists_today || !(s.on_crosstowner || s.on_rle)) return;
+        L.circleMarker([s.lat, s.lon], { radius: 4, color: "#0B7285", weight: 2, fillColor: "#ffffff", fillOpacity: 1 })
+          .bindTooltip(s.name + (s.on_rle ? " (Red Line Extension)" : " (CrossTowner, new station)")).addTo(circleLayer);
+      });
+    }
+    if (BRT && LINES && LINES.WBRT) {
+      L.polyline(LINES.WBRT[0].map(function (c) { return [c[1], c[0]]; }),
+                 { color: "#D9480F", weight: 4, opacity: 0.45 }).addTo(circleLayer);
+      stations.forEach(function (s) {
+        if (!s.on_brt) return;
+        L.circleMarker([s.lat, s.lon], {
+          radius: s.exists_today ? 3 : 4, color: "#D9480F", weight: 2,
+          fillColor: s.exists_today ? "#D9480F" : "#ffffff", fillOpacity: 1
+        }).bindTooltip(s.name + (s.exists_today ? " (Western BRT stop)" : " (Western BRT, assumed stop)")).addTo(circleLayer);
+      });
+    }
+    var parts = CIRCLE && LINES && LINES["CL_" + PHASE];
     if (!parts) return;
     parts.forEach(function (part) {
       var ll = part.map(function (c) { return [c[1], c[0]]; });
@@ -1133,6 +1242,16 @@
     if (LINES) { LINES.CL = LINES["CL_" + PHASE]; delete chainCache.CL; }
     drawCircle();
     document.querySelectorAll("[name=phase]").forEach(function (el) { el.checked = el.value === PHASE; });
+  }
+  // Turn the proposals on or off: the overlay, the checkboxes, the phase radios.
+  function setProposals(circle, xtown, brt) {
+    CIRCLE = !!circle; XTOWN = !!xtown; BRT = !!brt;
+    drawCircle();
+    [["prop-circle", CIRCLE], ["prop-x", XTOWN], ["prop-brt", BRT]].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el) el.checked = p[1];
+    });
+    document.querySelectorAll("[name=phase]").forEach(function (el) { el.disabled = !CIRCLE; });
   }
 
   /* ---- route labels ----------------------------------------------------- */
@@ -1163,6 +1282,8 @@
     tok = tok.replace(/[\[\]]/g, "");
     if (tok === "WALK" || tok === "") return null;
     if (tok === "CL") return "Circle Line";
+    if (tok === "WBRT") return "Western BRT";
+    if (/^X[1-6]$/.test(tok)) return "CrossTowner " + tok;
     if (tok === "SSL") return "South Shore Line";
     if (/^rle$/i.test(tok) || /red.?ext/i.test(tok)) return "Red Line Extension";
     if (METRA_LINES[tok]) return METRA_LINES[tok];
@@ -1182,6 +1303,8 @@
     Red:"#C60C30", Blue:"#00A1DE", G:"#009B3A", Brn:"#62361B", Org:"#F9461C",
     P:"#522398", Pink:"#E27EA6", Y:"#F9E300", RLE:"#C60C30",
     CL:"#522398",   // the Circle Line is a re-routed, extended Purple Line
+    WBRT:"#D9480F", // the assumed Western Avenue BRT
+    X1:"#0B7285", X2:"#0B7285", X3:"#0B7285", X4:"#0B7285", X5:"#0B7285", X6:"#0B7285",   // CrossTowner teal
     SSL:"#F6931C"   // NICTD South Shore Line orange (GTFS route_color)
   };
   function lineColor(code) {
@@ -1534,6 +1657,9 @@
     if (today) p.set("td", Math.round(today.total));
     if (scen) p.set("xd", Math.round(scen.total));
     p.set("ph", PHASE);
+    p.set("c", CIRCLE ? 1 : 0);
+    p.set("x", XTOWN ? 1 : 0);
+    p.set("b", BRT ? 1 : 0);
     return p;
   }
   // Update the address bar (shareable planner URL) and return the Worker-backed
@@ -1682,8 +1808,8 @@
   // never the typed address — same privacy model as a successful trip.
   function diagnoseNoRoute(slice) {
     var f = endpoints.from, t = endpoints.to;
-    var oCands = candidateStations(f, "scenario", "from");
-    var dCands = candidateStations(t, "scenario", "to");
+    var oCands = candidateStations(f, widestKey(), "from");
+    var dCands = candidateStations(t, widestKey(), "to");
     var oReach = oCands.length > 0, dReach = dCands.length > 0;
     // Nearest station to each end, ignoring the walk cap. Airport and South Shore
     // ends always have a serving station/hub, so skip them.
@@ -1703,7 +1829,7 @@
       // with entries but none reach the destination stations is the pair truly
       // unreachable (rare on a connected network; usually a matrix/data hole).
       var anyLoaded = oCands.some(function (o) {
-        var sh = shardCache[netDir("scenario") + "/" + slice + "/" + o.station.id];
+        var sh = shardCache[netDir(widestKey()) + "/" + slice + "/" + o.station.id];
         return sh && Object.keys(sh).length > 0;
       });
       reason = anyLoaded ? "pair_unreachable" : "route_data_missing";
@@ -1774,6 +1900,8 @@
     else setEndpoint("to", snapSouthShore({ lat: +p.get("dlat"), lon: +p.get("dlon"), label: p.get("dl") || "Destination" }));
     if (p.get("sl")) document.getElementById("slice").value = p.get("sl");
     if (p.get("ph")) setPhase(p.get("ph"));
+    if (p.get("c") != null || p.get("x") != null || p.get("b") != null)
+      setProposals(p.get("c") !== "0", p.get("x") === "1", p.get("b") !== "0");
     onPlan("permalink");
   }
 
@@ -1890,14 +2018,23 @@
       return Promise.all([prepareWalk("from"), prepareWalk("to")]).then(function (w) {
         if (seq !== planSeq) return null;
         walks.from = w[0]; walks.to = w[1];
-        return Promise.all([bestTotal("today", slice), bestTotal("scenario", slice)]);
-      }).then(function (r) {
-        if (!r || seq !== planSeq) return;
-        renderResults(slice, r[0], r[1]);
-        if (!r[0] && !r[1]) { logFailed("no_route", slice, src, diagnoseNoRoute(slice)); return; }
-        updatePermalink(slice, r[0], r[1]);
+        var keys = activeKeys();
+        return Promise.all([bestTotal("today", slice)].concat(keys.map(function (k) { return bestTotal(k, slice); })))
+          .then(function (r) {
+            var res = {};
+            keys.forEach(function (k, i) { res[k] = r[i + 1]; });
+            return { today: r[0], res: res, keys: keys };
+          });
+      }).then(function (o) {
+        if (!o || seq !== planSeq) return;
+        renderResults(slice, o.today, o.res);
+        // The fastest proposal stands for "the scenario" in the permalink.
+        var best = null;
+        o.keys.forEach(function (k) { if (o.res[k] && (!best || o.res[k].total < best.total)) best = o.res[k]; });
+        if (!o.today && !best) { logFailed("no_route", slice, src, diagnoseNoRoute(slice)); return; }
+        updatePermalink(slice, o.today, best);
         var ttoken = randomToken();
-        trackTrip(slice, r[0], r[1], src, ttoken);
+        trackTrip(slice, o.today, best, src, ttoken);
       });
     }).catch(function () { showMapLoading(false); });   // never leave the spinner stuck
   }
@@ -2014,7 +2151,8 @@
       loadJSON(dataURL("/lines.json")).catch(function () { return null; }),
       loadJSON(dataURL("/ats.json")).catch(function () { return null; }),
       loadJSON(dataURL("/southshore.json")).catch(function () { return null; }),
-      loadJSON(dataURL("/matrix/manifest.json")).catch(function () { return null; })
+      loadJSON(dataURL("/matrix/manifest.json")).catch(function () { return null; }),
+      loadJSON(dataURL("/western_brt.json")).catch(function () { return null; })
     ]).then(function (r) {
       // Does this matrix itemize its walking? It's a property of the whole
       // build, not of one cell: 8.8% of cells legitimately have no walk at all
@@ -2034,10 +2172,20 @@
       });
       initSSL(r[4]);             // South Shore Line graft (adds LINES.SSL)
       stations.forEach(function (s) { if (s.on_circle && !s.exists_today) s.on_cta_rail = true; });
+      if (r[6] && r[6].line) LINES.WBRT = [r[6].line];   // the Western BRT, for the map and clipping
       setPhase(PHASE);           // the Circle Line overlay and its clipping geometry
+      setProposals(CIRCLE, XTOWN, BRT);
       document.querySelectorAll("[name=phase]").forEach(function (el) {
         el.addEventListener("change", function () {
           setPhase(el.value);
+          if (endpoints.from && endpoints.to) onPlan();
+        });
+      });
+      ["prop-circle", "prop-x", "prop-brt"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("change", function () {
+          setProposals(document.getElementById("prop-circle").checked, document.getElementById("prop-x").checked,
+                       document.getElementById("prop-brt").checked);
           if (endpoints.from && endpoints.to) onPlan();
         });
       });

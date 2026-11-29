@@ -1,5 +1,9 @@
 .DS_Store
 # Jeff Sriver's DRAFT source files: not for publication until he OKs it
 build/jeff/
-build/precompute.log
 __pycache__/
+build/droplet-logs/
+build/.droplet-name
+# Run logs (droplet IPs, timings): local only
+build/*.log
+build/droplet-backup/

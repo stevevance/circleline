@@ -206,7 +206,7 @@
    },
    {
     "id": "circle-madison-united-ctr-elevated",
-    "name": "Madison - United Ctr (elevated)",
+    "name": "Madison - United Center (elevated)",
     "lat": 41.880806,
     "lon": -87.670114,
     "min": 60
@@ -427,7 +427,7 @@
    },
    {
     "id": "circle-madison-united-ctr-subway",
-    "name": "Madison - United Ctr (subway)",
+    "name": "Madison - United Center (subway)",
     "lat": 41.881833,
     "lon": -87.670075,
     "min": 61

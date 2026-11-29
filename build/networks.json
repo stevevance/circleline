@@ -1,0 +1,101 @@
+{
+ "_note": "Proposal networks routed on the droplet (build/run_on_droplet.sh). Key = data/matrix/<key>/; network = r5r folder name; feeds = GTFS in it (plus the OSM streets). Circle replaces the Purple Line; the BRT replaces the X49; x = CrossTowner + Red Line Extension.",
+ "networks": {
+  "brt": {
+   "network": "brt",
+   "feeds": [
+    "cta-nox49-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "western-brt-gtfs.zip"
+   ]
+  },
+  "x": {
+   "network": "x",
+   "feeds": [
+    "cta-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "crosstowner-xroutes-gtfs.zip",
+    "redline-extension-gtfs.zip"
+   ]
+  },
+  "x_brt": {
+   "network": "x_brt",
+   "feeds": [
+    "cta-nox49-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "crosstowner-xroutes-gtfs.zip",
+    "redline-extension-gtfs.zip",
+    "western-brt-gtfs.zip"
+   ]
+  },
+  "south_brt": {
+   "network": "circle_south_brt",
+   "feeds": [
+    "cta-nopurple-nox49-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "circle-south-gtfs.zip",
+    "western-brt-gtfs.zip"
+   ]
+  },
+  "south_x": {
+   "network": "circle_south_x",
+   "feeds": [
+    "cta-nopurple-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "circle-south-gtfs.zip",
+    "crosstowner-xroutes-gtfs.zip",
+    "redline-extension-gtfs.zip"
+   ]
+  },
+  "south_x_brt": {
+   "network": "circle_south_x_brt",
+   "feeds": [
+    "cta-nopurple-nox49-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "circle-south-gtfs.zip",
+    "crosstowner-xroutes-gtfs.zip",
+    "redline-extension-gtfs.zip",
+    "western-brt-gtfs.zip"
+   ]
+  },
+  "full_brt": {
+   "network": "circle_full_brt",
+   "feeds": [
+    "cta-nopurple-nox49-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "circle-full-gtfs.zip",
+    "western-brt-gtfs.zip"
+   ]
+  },
+  "full_x": {
+   "network": "circle_full_x",
+   "feeds": [
+    "cta-nopurple-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "circle-full-gtfs.zip",
+    "crosstowner-xroutes-gtfs.zip",
+    "redline-extension-gtfs.zip"
+   ]
+  },
+  "full_x_brt": {
+   "network": "circle_full_x_brt",
+   "feeds": [
+    "cta-nopurple-nox49-gtfs.zip",
+    "metra-gtfs.zip",
+    "pace-gtfs.zip",
+    "circle-full-gtfs.zip",
+    "crosstowner-xroutes-gtfs.zip",
+    "redline-extension-gtfs.zip",
+    "western-brt-gtfs.zip"
+   ]
+  }
+ }
+}

@@ -33,7 +33,7 @@ export PLANNER_FREQ_NETS="south,full"
 export LEGS_OUT="$SITE/data/matrix"
 
 python3 "$HERE/build_circle_gtfs.py"
-python3 "$HERE/build_circle_stations.py"
+python3 "$HERE/build_stations.py"
 python3 "$HERE/build_circle_lines.py"
 
 cd "$BTT"   # the shared scripts use paths relative to BuildTheTunnel's root

@@ -1,0 +1,204 @@
+{
+ "stations": [
+  {
+   "id": "wbrt-western-howard",
+   "name": "Western/Howard",
+   "lat": 42.019532,
+   "lon": -87.690179,
+   "station": "",
+   "min": 0.0
+  },
+  {
+   "id": "wbrt-western-touhy",
+   "name": "Western/Touhy",
+   "lat": 42.012287,
+   "lon": -87.69024,
+   "station": "",
+   "min": 2.0
+  },
+  {
+   "id": "wbrt-western-devon",
+   "name": "Western/Devon",
+   "lat": 41.997738,
+   "lon": -87.689893,
+   "station": "",
+   "min": 6.0
+  },
+  {
+   "id": "wbrt-western-bryn-mawr",
+   "name": "Western/Bryn Mawr",
+   "lat": 41.983166,
+   "lon": -87.689415,
+   "station": "",
+   "min": 10.1
+  },
+  {
+   "id": "wbrt-western-brown",
+   "name": "Western (Brown)",
+   "lat": 41.9662,
+   "lon": -87.688823,
+   "station": "Western (Brown)",
+   "min": 14.7
+  },
+  {
+   "id": "wbrt-western-irving-park",
+   "name": "Western/Irving Park",
+   "lat": 41.954035,
+   "lon": -87.688469,
+   "station": "",
+   "min": 18.1
+  },
+  {
+   "id": "wbrt-western-belmont",
+   "name": "Western/Belmont",
+   "lat": 41.939467,
+   "lon": -87.688072,
+   "station": "",
+   "min": 22.1
+  },
+  {
+   "id": "wbrt-western-fullerton",
+   "name": "Western/Fullerton",
+   "lat": 41.924902,
+   "lon": -87.687645,
+   "station": "",
+   "min": 26.2
+  },
+  {
+   "id": "wbrt-western-blue--o-hare-branch",
+   "name": "Western (Blue - O'Hare Branch)",
+   "lat": 41.9162,
+   "lon": -87.687384,
+   "station": "Western (Blue - O'Hare Branch)",
+   "min": 28.6
+  },
+  {
+   "id": "wbrt-western-north",
+   "name": "Western/North",
+   "lat": 41.910324,
+   "lon": -87.687207,
+   "station": "",
+   "min": 30.2
+  },
+  {
+   "id": "wbrt-western-chicago",
+   "name": "Western/Chicago",
+   "lat": 41.89575,
+   "lon": -87.686835,
+   "station": "",
+   "min": 34.2
+  },
+  {
+   "id": "wbrt-western-ave-md-ncs",
+   "name": "Western Ave (MD/NCS)",
+   "lat": 41.8892,
+   "lon": -87.686654,
+   "station": "Western Ave (MD/NCS)",
+   "min": 36.0
+  },
+  {
+   "id": "wbrt-western-madison",
+   "name": "Western/Madison",
+   "lat": 41.881166,
+   "lon": -87.686432,
+   "station": "",
+   "min": 38.2
+  },
+  {
+   "id": "wbrt-western-blue--forest-park-branch",
+   "name": "Western (Blue - Forest Park Branch)",
+   "lat": 41.8755,
+   "lon": -87.686281,
+   "station": "Western (Blue - Forest Park Branch)",
+   "min": 39.8
+  },
+  {
+   "id": "wbrt-western-roosevelt",
+   "name": "Western/Roosevelt",
+   "lat": 41.866615,
+   "lon": -87.686045,
+   "station": "",
+   "min": 42.3
+  },
+  {
+   "id": "wbrt-western-ave-bnsf",
+   "name": "Western Ave (BNSF)",
+   "lat": 41.8578,
+   "lon": -87.685792,
+   "station": "Western Ave (BNSF)",
+   "min": 44.7
+  },
+  {
+   "id": "wbrt-western-pink",
+   "name": "Western (Pink)",
+   "lat": 41.8542,
+   "lon": -87.685689,
+   "station": "Western (Pink)",
+   "min": 45.7
+  },
+  {
+   "id": "wbrt-western-31st",
+   "name": "Western/31st",
+   "lat": 41.839081,
+   "lon": -87.68523,
+   "station": "",
+   "min": 49.9
+  },
+  {
+   "id": "wbrt-western-pershing",
+   "name": "Western/Pershing",
+   "lat": 41.822992,
+   "lon": -87.684829,
+   "station": "",
+   "min": 54.3
+  },
+  {
+   "id": "wbrt-western-47th",
+   "name": "Western/47th",
+   "lat": 41.808423,
+   "lon": -87.684444,
+   "station": "",
+   "min": 58.4
+  },
+  {
+   "id": "wbrt-western-orange",
+   "name": "Western (Orange)",
+   "lat": 41.8045,
+   "lon": -87.684342,
+   "station": "Western (Orange)",
+   "min": 59.4
+  },
+  {
+   "id": "wbrt-western-55th",
+   "name": "Western/55th",
+   "lat": 41.793876,
+   "lon": -87.684065,
+   "station": "",
+   "min": 62.4
+  },
+  {
+   "id": "wbrt-western-63rd",
+   "name": "Western/63rd",
+   "lat": 41.779229,
+   "lon": -87.683662,
+   "station": "",
+   "min": 66.4
+  },
+  {
+   "id": "wbrt-western-71st",
+   "name": "Western/71st",
+   "lat": 41.764704,
+   "lon": -87.683249,
+   "station": "",
+   "min": 70.4
+  },
+  {
+   "id": "wbrt-western-79th",
+   "name": "Western/79th",
+   "lat": 41.750108,
+   "lon": -87.682848,
+   "station": "",
+   "min": 74.5
+  }
+ ]
+}

@@ -37,7 +37,7 @@ overrides from its `worktree-circle-line-planner` branch.
 | Step | Script | Output |
 |------|--------|--------|
 | 1 | `build_circle_gtfs.py` | `circle-south-gtfs.zip`, `circle-full-gtfs.zip`, `cta-nopurple-gtfs.zip` in `$BTT/analysis/r5r_network_inputs/`; `build/circle_patterns.json` |
-| 2 | `build_circle_stations.py` | `data/stations.json`: today's stations + 7 new Circle stations |
+| 2 | `build_stations.py` | `data/stations.json`: today's stations + 7 new Circle stations + 18 new Western BRT stops |
 | 3 | `build_circle_lines.py` | `CL_south`, `CL_full` in `data/lines.json` |
 | 4 | the planner's chain (`precompute_legs_8am.R`, `merge_median_into_legs.R`, `add_leg_frequency.py`), pointed at the Circle networks by `PLANNER_*` / `LEGS_OUT` env vars | `data/matrix/{south,full}/0800/` |
 
@@ -60,6 +60,53 @@ overrides from its `worktree-circle-line-planner` branch.
 `grid/` holds a 1/5-mile hexagon grid over every municipality with a CTA rail station
 (`build_grid.R`; Census TIGERweb boundaries), kept for the jobs and access analysis.
 Live door-to-door routing is planned in `docs/plans/2026-11-28-circleline-live-routing-plan.md`.
+
+## Western Avenue BRT (assumed, for comparison)
+
+The page can also compare an **assumed** Western Avenue BRT, alone and with the
+Circle Line (toggles under "Compare with today", both on by default). CTA and
+CDOT's 2025 Bus Priority Corridor Study names Western from Howard to 79th but has
+no design, so everything here is assumed:
+
+| Item | Assumption |
+|------|------------|
+| Stops | Every mile, where Western crosses an arterial (from OpenStreetMap), and at each L and Metra station on Western; a mile stop within 400 m of a station is that station. 25 stops, `western_brt_stops.csv` |
+| Service | Every 10 minutes both ways, 04:00-25:00, daily (the planner uses 8 AM) |
+| Speed | 15 mph average including stops: 18.6 mi in about 74 min (today's #49 averages about 11 mph) |
+| Other buses | The X49 Western Express is dropped; the #49 and #49B keep running |
+
+```
+BTT=~/Sites/BuildTheTunnel bash build/run_brt_precompute.sh   # ~7 hours of r5r
+```
+
+| Step | Script | Output |
+|------|--------|--------|
+| 1 | `build_western_brt_gtfs.py` | `western-brt-gtfs.zip`, `cta-nox49-gtfs.zip`, `cta-nopurple-nox49-gtfs.zip` in `$BTT/analysis/r5r_network_inputs/`; `western_brt_pattern.json`; `data/western_brt.json` (the map line) |
+| 2 | `build_stations.py` | the station list, with the BRT stops |
+| 3 | `run_on_droplet.sh` (or `run_brt_precompute.sh` locally) | the BRT networks' matrices in `data/matrix/` |
+
+## Every combination, routed on a droplet
+
+The page can toggle the Circle Line, the CrossTowner + Red Line Extension (the
+tunnel planner's scenario, off by default) and the Western BRT. Each combination
+is its own r5r network; `networks.json` lists the nine besides `today`, `south`
+and `full` (keys like `brt`, `x`, `south_x_brt`, with their feeds).
+
+They're routed on a temporary DigitalOcean droplet rather than this Mac (a 16 GB
+Mac crashed running r5r):
+
+```
+BTT=~/Sites/BuildTheTunnel bash build/run_on_droplet.sh   # ~5 h on a c-32, ~$5-7
+```
+
+`run_on_droplet.sh` creates the droplet, uploads the inputs, builds the Docker
+image in `docker/` (R + r5r 2.4.0 + JDK 21, the same r5r as the earlier
+networks), runs four networks at a time (`docker/run_all.sh` ->
+`docker/run_network.sh`: assemble, legs, median, frequency), copies the shards
+into `data/matrix/`, and destroys the droplet, also on an error or Ctrl-C. Its
+log is `build/droplet-run.log`. The SSH key (`~/.ssh/id_ed25519`) must be in the
+agent; the script reloads it from the macOS Keychain if it can. If the Mac
+crashes mid-run, delete the droplet by hand (`doctl compute droplet list`).
 
 ## Not modeled yet
 

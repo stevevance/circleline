@@ -88,6 +88,7 @@
   .draft-flag{background:#fff3cd;color:#664d03;border-radius:.4rem;padding:.1rem .45rem;font-size:.75rem;font-weight:700;vertical-align:middle}
   .phase-btns .btn-check:checked+.btn{background:var(--crcl);border-color:var(--crcl);color:#fff}
   .phase-btns .btn{border-color:#b9a6d6;color:var(--crcl)}
+  .phase-btns .btn-check:disabled+.btn{opacity:.45}
   /* "N minutes faster": the bright green pill with a tick, as on the cab ride film's trip cards */
   .faster{ display:inline-flex; align-items:center; gap:.5rem; background:#3ee08a; color:#05331a; font-weight:800;
            font-size:1.05rem; line-height:1.2; padding:.45rem 1.1rem .45rem .8rem; border-radius:999px;
@@ -136,6 +137,22 @@
       <div class="form-text small mb-3">You can also reach <b>O'Hare</b> terminals and <b>South Shore Line</b> stations in Indiana (Hammond, Gary, Michigan City, South Bend).</div>
 
       <fieldset class="mb-3">
+        <legend class="form-label small fw-semibold text-uppercase text-secondary mb-1">Compare with today</legend>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="prop-circle" checked>
+          <label class="form-check-label small" for="prop-circle"><b class="text-crcl">Circle Line</b></label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="prop-x">
+          <label class="form-check-label small" for="prop-x"><b style="color:#0B7285">CrossTowner</b> <span class="text-secondary">+ Red Line Ext.</span></label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="prop-brt" checked>
+          <label class="form-check-label small" for="prop-brt"><b style="color:#D9480F">Western BRT</b> <span class="text-secondary">(assumed)</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-3">
         <legend class="form-label small fw-semibold text-uppercase text-secondary mb-1">Circle Line phase</legend>
         <div class="btn-group w-100 phase-btns" role="group">
           <input type="radio" class="btn-check" name="phase" id="phase-south" value="south" checked>
@@ -180,6 +197,15 @@
         Clybourn) and the new Brown Line platform at North/Clybourn aren't modeled yet, so transfers to Metra are
         understated. Walks to new stations are straight-line estimates. "Today" is the CTA, Metra and Pace schedules
         as published for July 2026.</p>
+      <p><b>Western BRT (assumed).</b> For comparison: a bus rapid transit line on Western Avenue from Howard to 79th,
+        the corridor in CTA and CDOT's 2025 Bus Priority Corridor Study, which has no design yet. Everything else here
+        is assumed: a stop every mile and at each L and Metra station on Western (25 stops), a bus every 10 minutes,
+        averaging 15 mph with stops (about 74 minutes end to end; today's #49 averages about 11 mph). It replaces the
+        X49 Western Express; the #49 and #49B keep running.</p>
+      <p><b>CrossTowner + Red Line Extension.</b> The same proposal as the
+        <a href="https://tunnel.stevevance.net/planner/">tunnel trip planner</a>: CrossTowner, a proposed regional-rail tunnel
+        for Chicago (its X1&ndash;X6 routes), and the Red Line Extension to 130th Street. Turn on more than one proposal to see each
+        alone and all of them together.</p>
       <p>Schedule and alignment: Jeff Sriver, DRAFT 26 August 2026. Routed with Conveyal R5 by Steven Vance.</p>
     </footer>
   </aside>

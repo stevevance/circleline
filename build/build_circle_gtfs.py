@@ -32,6 +32,8 @@ import csv, io, json, os, re, sys, zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from gtfs_util import drop_routes
+
 HERE = Path(__file__).resolve().parent          # build/
 SITE = HERE.parent                              # the site: data/ is served from here
 # BuildTheTunnel checkout: its planner data, GTFS inputs and shared r5r scripts.
@@ -107,6 +109,11 @@ def pattern(cells, name_col, time_col, first_row, last_row):
     return out
 
 
+def disp(name):
+    """Display name: Jeff's schedule abbreviates; ids (slug) keep his spelling."""
+    return name.replace("United Ctr", "United Center")
+
+
 def slug(name):
     return "circle-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -127,13 +134,13 @@ def hhmm(m):
 def write_feed(path, label, patterns, coords):
     stops, trips, times = {}, [], []
     for direction, (dir_name, pat) in enumerate(patterns):
-        headsign = pat[-1][0]
+        headsign = disp(pat[-1][0])
         for dep in headways():
             tid = f"CL_{dir_name}_{hhmm(dep).replace(':', '')[:4]}"
             trips.append(["CL", "DAILY", tid, headsign, direction, f"CL_{dir_name}"])
             for seq, (st, off) in enumerate(pat, 1):
                 sid = slug(st)
-                stops[sid] = (st, *coords[st])
+                stops[sid] = (disp(st), *coords[st])
                 times.append([tid, hhmm(dep + off), hhmm(dep + off), sid, seq])
     files = {
         "agency.txt": [["agency_id", "agency_name", "agency_url", "agency_timezone"],
@@ -156,27 +163,6 @@ def write_feed(path, label, patterns, coords):
             z.writestr(fn, buf.getvalue())
     print(f"wrote {path.name}: {len(stops)} stops, {len(trips)} trips")
     return stops
-
-
-def drop_purple(src, dst):
-    """Copy the CTA feed without route P's trips and stop_times."""
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
-        trips = zin.read("trips.txt").decode("utf-8-sig").splitlines()
-        hdr = next(csv.reader([trips[0]]))
-        ri, ti = hdr.index("route_id"), hdr.index("trip_id")
-        keep, drop = [trips[0]], set()
-        for line in trips[1:]:
-            row = next(csv.reader([line]))
-            (drop.add(row[ti]) if row[ri] == "P" else keep.append(line))
-        zout.writestr("trips.txt", "\n".join(keep) + "\n")
-        st = zin.read("stop_times.txt").decode("utf-8-sig").splitlines()
-        sti = next(csv.reader([st[0]])).index("trip_id")
-        out = [st[0]] + [l for l in st[1:] if l.split(",")[sti] not in drop]
-        zout.writestr("stop_times.txt", "\n".join(out) + "\n")
-        for name in zin.namelist():
-            if name not in ("trips.txt", "stop_times.txt"):
-                zout.writestr(name, zin.read(name))
-    print(f"wrote {dst.name}: dropped {len(drop)} Purple Line trips")
 
 
 def main():
@@ -208,10 +194,10 @@ def main():
     stops = {}
     stops["south"] = write_feed(INPUTS / "circle-south-gtfs.zip", "South Segment", south, coords)
     stops["full"] = write_feed(INPUTS / "circle-full-gtfs.zip", "North & South Segments", full, coords)
-    drop_purple(CTA, INPUTS / "cta-nopurple-gtfs.zip")
+    drop_routes(CTA, INPUTS / "cta-nopurple-gtfs.zip", ["P"], "Purple Line")
 
     # Station sequences for the planner's map and notes.
-    out = {ph: {"stations": [{"id": slug(s), "name": s, "lat": coords[s][0], "lon": coords[s][1], "min": m}
+    out = {ph: {"stations": [{"id": slug(s), "name": disp(s), "lat": coords[s][0], "lon": coords[s][1], "min": m}
                              for s, m in pats[0][1]]}
            for ph, pats in (("south", south), ("full", full))}
     (HERE / "circle_patterns.json").write_text(json.dumps(out, indent=1))

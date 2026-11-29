@@ -38,6 +38,10 @@ window.PLANNER_CONFIG = {
     { id: "full",  label: "full loop" }
   ],
   defaultPhase: "south",
+  /* Proposals on when the page opens (the toggles under "Compare with today"). */
+  circleDefault: true,
+  crosstownerDefault: false,
+  brtDefault: true,
 
   /* Example locations shown as quick-pick chips under the From/To fields
    * (coords hardcoded so no geocode call is needed). The first two match the
@@ -70,16 +74,22 @@ window.PLANNER_CONFIG = {
       to:   { label: "1901 W. Madison St. (United Center)", lat: 41.8810, lon: -87.6741 }
     },
     {
-      title: "Pilsen to the Water Tower",
-      blurb: "From the new Blue Island/Cermak station straight up State Street.",
-      from: { label: "Pilsen (18th & Blue Island)", lat: 41.8578, lon: -87.6610 },
-      to:   { label: "Water Tower (Michigan & Chicago)", lat: 41.8972, lon: -87.6244 }
+      title: "Uptown to Pilsen",
+      blurb: "One seat from Wilson down State Street and over the new link to 18th, instead of the Purple and Pink Lines.",
+      from: { label: "Uptown (Broadway & Wilson)", lat: 41.9653, lon: -87.6578 },
+      to:   { label: "Pilsen (18th & Paulina)",    lat: 41.8578, lon: -87.6694 }
     },
     {
-      title: "Fulton Market to Chinatown",
-      blurb: "Ashland/Lake to 18th/Clark on the Circle Line.",
-      from: { label: "Fulton Market (Fulton & Ashland)", lat: 41.8868, lon: -87.6668 },
-      to:   { label: "Chinatown (Cermak & Wentworth)",   lat: 41.8527, lon: -87.6322 }
+      title: "Bridgeport to the Illinois Medical District",
+      blurb: "One seat from Halsted/Archer to the new IMD-Congress station, instead of the Orange Line to the Loop and the Pink Line back out.",
+      from: { label: "Bridgeport (Archer & Halsted)",   lat: 41.8473, lon: -87.6476 },
+      to:   { label: "Rush University Medical Center", lat: 41.8746, lon: -87.6690 }
+    },
+    {
+      title: "Lincoln Square to Brighton Park",
+      blurb: "One seat down Western Avenue on the assumed BRT, instead of three trains.",
+      from: { label: "Lincoln Square (Western & Lawrence)", lat: 41.9686, lon: -87.6889 },
+      to:   { label: "Brighton Park (Western & Archer)",    lat: 41.8180, lon: -87.6849 }
     },
     {
       title: "West Town to the Illinois Medical District",
