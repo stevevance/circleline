@@ -73,6 +73,10 @@ def main():
                 stations.append(st)
                 added.append(st["name"])
         st["on_brt"] = True
+        # Where the bus stops, when that's off the station's own point (a Metra
+        # station beside Western): the map draws the BRT stop there.
+        if dist_m(st, b) > 30:
+            st["brt_stop"] = [round(b["lat"], 6), round(b["lon"], 6)]
     # The CrossTowner (X1-X6) and Red Line Extension's new stations, as the
     # tunnel planner has them.
     for st in planner:

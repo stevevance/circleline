@@ -1251,7 +1251,7 @@
                  { color: "#D9480F", weight: 4, opacity: 0.45 }).addTo(circleLayer);
       stations.forEach(function (s) {
         if (!s.on_brt) return;
-        L.circleMarker([s.lat, s.lon], {
+        L.circleMarker(s.brt_stop || [s.lat, s.lon], {   // brt_stop: on Western, when the station is set back from it
           radius: s.exists_today ? 3 : 4, color: "#D9480F", weight: 2,
           fillColor: s.exists_today ? "#D9480F" : "#ffffff", fillOpacity: 1
         }).bindTooltip(s.name + (s.exists_today ? " (Western BRT stop)" : " (Western BRT, assumed stop)")).addTo(circleLayer);
