@@ -1,0 +1,7 @@
+{
+  "networks": ["today", "south", "full"],
+  "slices": "0800",
+  "scenario_note": "south/full = today, minus the Purple Line, plus the Circle Line (Jeff Sriver's DRAFT 26-Aug-2026 schedule)",
+  "slice_times": "2026-07-07 08:00:00",
+  "detail": "median-time + routes + legs (8am, 30-min window)"
+}
